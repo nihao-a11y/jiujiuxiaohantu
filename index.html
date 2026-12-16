@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- 上面这行是文档声明，告诉浏览器用「标准模式」解析网页。 -->
+
+<!-- lang="zh-CN" 告诉浏览器和辅助工具：这个页面主要使用简体中文。 -->
+<html lang="zh-CN">
+  <head>
+    <!-- charset 设置字符编码，UTF-8 能正确显示中文。 -->
+    <meta charset="UTF-8" />
+
+    <!-- favicon 是浏览器标签页上的小图标。 -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- 让页面在手机上也按设备宽度显示，不要自动缩小。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- 浏览器标签页标题。 -->
+    <title>九九消寒图 · 交互体验设计</title>
+  </head>
+  <body>
+    <!-- React 会把整个应用渲染到这个空的 div 里。 -->
+    <div id="root"></div>
+
+    <!-- 网页加载的入口脚本。type="module" 表示它使用 ES 模块语法。
+         Vite 会从这个文件开始，顺着 import 一路找到所有需要的文件。 -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

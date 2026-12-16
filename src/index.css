@@ -1,0 +1,418 @@
+/* 全局基础样式：先清掉浏览器默认留白，再统一字体和背景。 */
+
+/* * 是「通配符选择器」，表示选中页面上所有元素。
+   box-sizing: border-box 让元素的宽度包含内边距和边框，算尺寸时更直观。 */
+* {
+  box-sizing: border-box;
+}
+
+/* html 和 body 是网页最外层的两个标签。
+   width/height: 100% 让它们占满整个浏览器窗口。
+   margin: 0 去掉浏览器默认的外边距，否则画布周围会出现白边。 */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* body 的字体和背景色。
+   font-family 里列了多个字体，浏览器会从左到右挑能用的。
+   background 是三维场景还没画出来之前、以及画布背后的底色。 */
+body {
+  font-family: system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: #c8d4d6;
+  overflow: hidden;
+}
+
+/* 画布容器：占满整个窗口，HUD 浮在它上面。 */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD（界面文字层）浮在画布上方，不拦截鼠标，否则拖动视角会失灵。 */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* HUD 里真正需要点击的控件要单独打开鼠标事件。 */
+.hud .panel {
+  pointer-events: auto;
+}
+
+.hud .title {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  color: #2c3135;
+}
+
+.hud .title h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.hud .title p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #5c646a;
+}
+
+.hud .timeline {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 48px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(250, 248, 243, 0.82);
+  backdrop-filter: blur(6px);
+  color: #2c3135;
+}
+
+.hud .timeline .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.hud .timeline .meta strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hud .timeline input[type='range'] {
+  width: 100%;
+  margin: 8px 0 4px;
+  accent-color: #b84a3a;
+}
+
+.hud .timeline .nines {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #7a8288;
+}
+
+.hud .timeline .nines .active {
+  color: #b84a3a;
+  font-weight: 600;
+}
+
+.hud .hint {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #4d555b;
+  text-align: right;
+}
+
+/* ———— 叙事覆盖层：开卷页 / 遮罩转场 / 四幕 / 篇章过场 ———— */
+
+/* 覆盖层铺满整个窗口，浮在 HUD 上面。 */
+.veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #2c3135;
+}
+
+/* 加载页：宣纸底 + 印章与进度条。流程仿信使的加载，色调换成我们的水墨宣纸。 */
+.story-loading {
+  gap: 18px;
+  background: #f2efe6;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: #5c646a;
+}
+
+.story-loading .seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(184, 74, 58, 0.55);
+  border-radius: 50%;
+  font-size: 26px;
+  letter-spacing: 0;
+  color: #b84a3a;
+}
+
+.story-loading .bar {
+  width: 180px;
+  height: 1px;
+  background: rgba(44, 49, 53, 0.18);
+}
+
+.story-loading .bar i {
+  display: block;
+  height: 100%;
+  background: #b84a3a;
+  transition: width 0.2s ease;
+}
+
+.story-loading p {
+  margin: 0;
+}
+
+/* 开卷页：透明底，露出背后缓转的星球与漂移墨点；标题沉到画面下方。 */
+.story-opening {
+  justify-content: flex-end;
+  padding-bottom: 12vh;
+  background: transparent;
+  pointer-events: auto;
+  transition: opacity 0.8s ease;
+}
+
+.story-opening.leaving {
+  opacity: 0;
+}
+
+.story-opening h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+}
+
+.story-opening p {
+  margin: 18px 0 40px;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  color: #6b7278;
+}
+
+.story-opening button {
+  padding: 10px 42px;
+  border: 1px solid #2c3135;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 15px;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: #2c3135;
+  cursor: pointer;
+}
+
+.story-opening button:hover {
+  background: #2c3135;
+  color: #f2efe6;
+}
+
+/* 四幕：画面全露，文字层不拦鼠标（起风的拖拽在 window 上监听），只有按钮可点。 */
+.story-act {
+  pointer-events: none;
+  background: transparent;
+}
+
+/* 宣纸的纸纹：盖在三维画面上的一层细颗粒，让平涂的颜色像印在纸上。 */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.33 0 0 0 0 0.28 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 画面边缘的风线：淡墨线沿风向从右往左走。 */
+.wind-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+}
+
+.wind-lines path {
+  fill: none;
+  stroke: #2c3135;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 190 1500;
+  animation: wind-run 2.6s linear infinite;
+}
+
+/* 虚线偏移量越大，墨线越往路径起点退；路径是从左画到右的，所以这样就是从右往左走。 */
+@keyframes wind-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1690;
+  }
+}
+
+/* 侧边的提示词：竖排，像画上的题款，落在左上角的留白里；随清场进度换文。 */
+.act-prompt {
+  position: absolute;
+  left: 7vw;
+  top: 9vh;
+}
+
+.act-prompt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  writing-mode: vertical-rl;
+  animation: card-in 0.9s ease both;
+}
+
+.act-prompt strong {
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Songti SC', serif;
+  font-size: 46px;
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  color: #2c3135;
+}
+
+.act-prompt p {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.32em;
+  line-height: 2;
+  color: #5c646a;
+}
+
+/* 斜向遮罩转场：一道宣纸斜扫过画面，前沿带一线墨。尺寸和位置由脚本每帧写在 transform 上。 */
+.wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wipe .paper,
+.wipe .ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.wipe .paper {
+  background: #efe8da;
+}
+
+.wipe .ink {
+  background: #2c3135;
+}
+
+/* 末镜头浮出的「进入自由漫游」按钮。 */
+.story-enter {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  padding: 10px 40px;
+  border: 1px solid #2c3135;
+  border-radius: 999px;
+  background: rgba(250, 248, 243, 0.9);
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #2c3135;
+  cursor: pointer;
+  animation: card-in 0.6s ease both;
+}
+
+.story-act .story-skip {
+  pointer-events: auto;
+}
+
+/* 字卡：序幕和篇章过场共用的样式。 */
+.story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 44px;
+  border-radius: 14px;
+  background: rgba(250, 248, 243, 0.86);
+  backdrop-filter: blur(6px);
+  animation: card-in 0.9s ease both;
+}
+
+.story-card span {
+  font-size: 12px;
+  letter-spacing: 0.5em;
+  color: #b84a3a;
+}
+
+.story-card strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.story-card em {
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: #6b7278;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.story-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  padding: 6px 16px;
+  border: 1px solid rgba(44, 49, 53, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: #4d555b;
+  cursor: pointer;
+}
+
+/* 篇章过场：不拦鼠标，字卡自己浮出来又淡下去。 */
+.story-chapter {
+  pointer-events: none;
+  background: transparent;
+}
+
+.story-chapter .story-card {
+  animation:
+    card-in 0.9s ease both,
+    card-out 1.2s ease 3.4s both;
+}
+
+@keyframes card-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

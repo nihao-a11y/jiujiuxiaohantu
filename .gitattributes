@@ -1,0 +1,10 @@
+# 统一换行符，避免 Windows / macOS 协作者之间产生整文件 diff
+* text=auto eol=lf
+
+*.glb binary
+*.gltf binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.blend binary
